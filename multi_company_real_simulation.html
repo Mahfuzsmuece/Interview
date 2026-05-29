@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Apple Nvidia TI GF Amazon Real Interview Simulation</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f6f8;
+      --ink: #151820;
+      --muted: #5d6673;
+      --line: #cbd3df;
+      --panel: #ffffff;
+      --accent: #1769aa;
+      --accent-dark: #0f4f82;
+      --warn: #a33a16;
+      --soft: #e8eef5;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+    main {
+      width: min(1120px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 28px 0;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      gap: 18px;
+      align-items: end;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 20px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(28px, 4vw, 42px);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+    .subtitle {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 16px;
+    }
+    .status {
+      min-width: 190px;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 8px;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: center;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 20px;
+      align-items: start;
+    }
+    section, aside {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 20px;
+    }
+    .stack { display: grid; gap: 20px; }
+    .label {
+      margin: 0 0 8px;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+    .reaction {
+      min-height: 36px;
+      margin: 0 0 12px;
+      color: var(--warn);
+      font-size: 20px;
+      font-weight: 800;
+    }
+    .question {
+      min-height: 128px;
+      margin: 0;
+      font-size: clamp(23px, 3vw, 34px);
+      line-height: 1.18;
+      letter-spacing: 0;
+    }
+    .target {
+      margin: 16px 0 0;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .script {
+      margin-top: 18px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+    }
+    .script h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+    .script p {
+      margin: 0;
+      line-height: 1.5;
+    }
+    .script ul {
+      margin: 10px 0 0;
+      padding-left: 20px;
+      line-height: 1.45;
+    }
+    .acceptance {
+      margin-top: 20px;
+    }
+    .acceptance h2 {
+      margin: 0 0 10px;
+      font-size: 18px;
+      letter-spacing: 0;
+    }
+    .acceptance h3 {
+      margin: 14px 0 6px;
+      font-size: 14px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+    .acceptance ul {
+      margin: 0;
+      padding-left: 20px;
+      line-height: 1.45;
+    }
+    .notice {
+      margin-top: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .controls, .nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+    button {
+      min-height: 42px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 0 14px;
+      font: inherit;
+      font-weight: 800;
+      cursor: pointer;
+      background: var(--soft);
+      color: var(--ink);
+    }
+    button.primary { background: var(--accent); color: #fff; }
+    button.primary:hover { background: var(--accent-dark); }
+    button.recording { background: #b42318; color: #fff; }
+    button:disabled { opacity: .56; cursor: not-allowed; }
+    textarea {
+      width: 100%;
+      min-height: 210px;
+      resize: vertical;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      font: inherit;
+      line-height: 1.45;
+    }
+    .timer {
+      display: inline-flex;
+      align-items: center;
+      min-height: 42px;
+      padding: 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: var(--muted);
+      font-weight: 800;
+    }
+    .list {
+      display: grid;
+      gap: 8px;
+      max-height: 520px;
+      overflow: auto;
+    }
+    .list button {
+      width: 100%;
+      min-height: 40px;
+      border: 1px solid var(--line);
+      background: #fff;
+      text-align: left;
+      font-weight: 650;
+    }
+    .list button.active {
+      border-color: var(--accent);
+      color: var(--accent-dark);
+      background: #edf5fc;
+    }
+    audio { width: 100%; margin-top: 14px; }
+    .hidden { display: none; }
+    @media (max-width: 840px) {
+      header { align-items: stretch; flex-direction: column; }
+      .layout { grid-template-columns: 1fr; }
+      .status { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div>
+        <h1>Apple Nvidia TI GF Amazon Real Interview Simulation</h1>
+        <p class="subtitle">Live interviewer motion: reaction, follow-up, next question</p>
+      </div>
+      <div class="status" id="status">Ready</div>
+    </header>
+    <div class="layout">
+      <div class="stack">
+        <section>
+          <p class="label" id="topic">Opening</p>
+          <p class="reaction" id="reaction">Press Start Interview.</p>
+          <p class="question" id="question"></p>
+          <p class="target" id="target"></p>
+          <div class="script" id="scriptPanel">
+            <h2>Answer Script</h2>
+            <p id="scriptText"></p>
+            <ul id="scriptPoints"></ul>
+          </div>
+          <div class="controls">
+            <button class="primary" id="startBtn" type="button">Start Interview</button>
+            <button id="speakBtn" type="button">Speak</button>
+            <button id="toggleScriptBtn" type="button">Hide Script</button>
+            <button id="answeredBtn" type="button">I answered</button>
+            <button id="recordBtn" type="button">Record</button>
+            <button id="stopBtn" type="button" disabled>Stop</button>
+            <span class="timer" id="timer">00:00</span>
+          </div>
+          <div class="nav">
+            <button id="prevBtn" type="button">Previous</button>
+            <button id="nextBtn" type="button">Next Topic</button>
+          </div>
+          <audio id="playback" class="hidden" controls></audio>
+        </section>
+        <section>
+          <p class="label">Answer Notes</p>
+          <textarea id="notes" placeholder="Type notes or paste your spoken-answer transcript here."></textarea>
+          <p class="notice" id="runtimeNotice"></p>
+        </section>
+        <section class="acceptance">
+          <h2>Acceptance Strategy</h2>
+          <h3>Avoid</h3>
+          <ul id="avoidList"></ul>
+          <h3>Emphasize</h3>
+          <ul id="emphasizeList"></ul>
+          <h3>Rejection Risks</h3>
+          <ul id="riskList"></ul>
+          <h3>Last-Step Fix</h3>
+          <ul id="fixList"></ul>
+        </section>
+      </div>
+      <aside>
+        <p class="label">Interview Queue</p>
+        <div class="list" id="questionList"></div>
+      </aside>
+    </div>
+  </main>
+  <script>
+    const sim = {"title": "Apple Nvidia TI GF Amazon Real Interview Simulation", "opening": "This is a multi-company hardware interview simulation covering Apple, Nvidia, TI, GlobalFoundries, and Amazon. I will switch between company-style interview tracks and push for fundamentals, numbers, tools, and personal contribution.", "questions": [{"topic": "APPLE - Background And Cadence Experience", "question": "Tell me about yourself and your experience with Cadence Virtuoso and layout.", "followups": ["Did you design any logic layout yourself, or mostly use existing cells?", "Separate schematic, layout, DRC, LVS, and post-layout verification for me.", "What part did you personally do?"], "target": "Role-targeted 60-second intro; clear boundary between course/mock tapeout and real fabrication.", "script": {"spoken": "My background is in electrical engineering with hands-on work across device fabrication, layout verification, and photonic simulation. For VLSI, my SRAM and NAND work was a course/mock-tapeout flow where I built schematics, layout, DRC, and LVS checks. Separately, my real fabrication and testing experience comes from MOSFET, diode, and photonic device work in the cleanroom. The common thread is that I understand how design constraints, process limits, and measurements connect.", "points": ["Separate mock tapeout from fabricated cleanroom work.", "Name tools: Cadence Virtuoso, KLayout, Lumerical/FDTD, probe station where relevant.", "Mention personal contribution: design, layout, verification, testing, or simulation.", "Keep first answer near 60 seconds."], "target": "Role-targeted 60-second intro; clear boundary between course/mock tapeout and real fabrication."}}, {"topic": "APPLE - Standard-Cell Whiteboard", "question": "Draw or explain a NAND2 gate, then identify VDD, VSS, PMOS, NMOS, and output.", "followups": ["Where should ground be in the NMOS series stack?", "Where is the output node?", "How do you convert NAND to AND?"], "target": "NAND2 = PMOS parallel pull-up, NMOS series pull-down; AND = NAND followed by inverter.", "script": {"spoken": "For a NAND2, the pull-up network has two PMOS devices in parallel connected to VDD, and the pull-down network has two NMOS devices in series connected to VSS. The output is the shared node between the pull-up and pull-down networks. To make an AND gate from NAND, I add one inverter after the NAND output. For device questions, I would reason from the depletion region, built-in potential, and how forward bias lowers the barrier while reverse bias widens the depletion region.", "points": ["NAND2: PMOS parallel, NMOS series.", "Output node is between pull-up and pull-down networks.", "NAND to AND: add one inverter after output.", "Factorial: write a loop or recursion, do not call built-in factorial."], "target": "NAND2 = PMOS parallel pull-up, NMOS series pull-down; AND = NAND followed by inverter."}}, {"topic": "APPLE - Device Physics And Coding", "question": "Draw a PN junction and explain the band diagram under bias.", "followups": ["What changes under forward bias?", "What happens to depletion width?", "Write factorial without calling a built-in function."], "target": "First-principles explanation with depletion region, built-in potential, band bending, and loop/recursion coding.", "script": {"spoken": "For a NAND2, the pull-up network has two PMOS devices in parallel connected to VDD, and the pull-down network has two NMOS devices in series connected to VSS. The output is the shared node between the pull-up and pull-down networks. To make an AND gate from NAND, I add one inverter after the NAND output. For device questions, I would reason from the depletion region, built-in potential, and how forward bias lowers the barrier while reverse bias widens the depletion region.", "points": ["NAND2: PMOS parallel, NMOS series.", "Output node is between pull-up and pull-down networks.", "NAND to AND: add one inverter after output.", "Factorial: write a loop or recursion, do not call built-in factorial."], "target": "First-principles explanation with depletion region, built-in potential, band bending, and loop/recursion coding."}}, {"topic": "NVIDIA - Background And Nvidia Role Fit", "question": "Tell me about yourself and how your background connects to Nvidia hardware or silicon engineering.", "followups": ["Which part of your experience is closest to high-performance hardware?", "Where did you use automation or scripting?", "What was your personal contribution versus the team result?"], "target": "Connect photonics, layout verification, simulation, and automation to performance, interconnect, and validation.", "script": {"spoken": "My background is in electrical engineering with hands-on work across device fabrication, layout verification, and photonic simulation. For VLSI, my SRAM and NAND work was a course/mock-tapeout flow where I built schematics, layout, DRC, and LVS checks. Separately, my real fabrication and testing experience comes from MOSFET, diode, and photonic device work in the cleanroom. The common thread is that I understand how design constraints, process limits, and measurements connect.", "points": ["Separate mock tapeout from fabricated cleanroom work.", "Name tools: Cadence Virtuoso, KLayout, Lumerical/FDTD, probe station where relevant.", "Mention personal contribution: design, layout, verification, testing, or simulation.", "Keep first answer near 60 seconds."], "target": "Connect photonics, layout verification, simulation, and automation to performance, interconnect, and validation."}}, {"topic": "NVIDIA - Automation And Validation", "question": "Walk me through an automation flow you would build for simulation, layout, or hardware validation.", "followups": ["What inputs and outputs would the tool have?", "How would you catch wrong results?", "How would you scale it for many designs or parameters?"], "target": "Use Python/Lumerical/KLayout/Cadence examples; mention regression checks, metrics, logs, and validation against known-good cases.", "script": {"spoken": "I would connect my background to Nvidia through hardware-aware automation and performance optimization. My work combines device physics, photonic interconnect simulation, layout verification, and scripting. For example, in my vertical coupler work I optimized a physical interconnect problem and improved simulated efficiency from about 20 percent to about 95 percent. For an engineering flow, I would automate parameter sweeps, log metrics, compare against known-good cases, and use regression checks so the result is not just fast, but trustworthy.", "points": ["Tie to Nvidia through performance, interconnect, automation, validation, and hardware tradeoffs.", "Use numbers: 20% -> 95%, loss, alignment tolerance, runtime, or parameter count.", "Mention Python/Lumerical/KLayout/Cadence automation where relevant.", "Emphasize validation: regression tests, known-good cases, metrics, logs."], "target": "Use Python/Lumerical/KLayout/Cadence examples; mention regression checks, metrics, logs, and validation against known-good cases."}}, {"topic": "NVIDIA - Performance And Interconnect Deep Dive", "question": "Explain a physical bottleneck in your photonic interconnect work and how you optimized it.", "followups": ["Give me the numbers before and after.", "What tradeoff did you make?", "How would packaging or alignment affect system performance?"], "target": "Start with 20% to 95% coupling improvement, then connect loss, alignment, bandwidth, packaging, and system impact.", "script": {"spoken": "The project was a vertical photonic interconnect for chip-to-chip or 3D integration. The first design sent light from a horizontal waveguide toward a 45-degree mirror, but coupling was poor because the mode was not well matched and too much light was lost or reflected. I redesigned the transition with a multimode expansion region and optimized the waveguide dimensions, box size, mirror angle, and alignment. In simulation, the efficiency improved from about 20 percent to about 95 percent, roughly from 2 dB loss to 0.3 dB loss.", "points": ["Put numbers in first 30 seconds: 20% -> 95%, about 2 dB -> 0.3 dB.", "Explain why multimode expansion helps mode matching.", "Mention fabrication plan: FIB or etched 45-degree mirror, then optical test.", "Be honest about simulation versus fabricated/tested status."], "target": "Start with 20% to 95% coupling improvement, then connect loss, alignment, bandwidth, packaging, and system impact."}}, {"topic": "NVIDIA - Behavioral Cross-Functional Probe", "question": "Tell me about a time you had to explain a technical tradeoff to someone from a different background.", "followups": ["How did you simplify the explanation?", "What data did you show?", "What decision changed because of your explanation?"], "target": "Use STAR with a concrete project, metric, tradeoff, and communication outcome.", "script": {"spoken": "My background is in electrical engineering with hands-on work across device fabrication, layout verification, and photonic simulation. For VLSI, my SRAM and NAND work was a course/mock-tapeout flow where I built schematics, layout, DRC, and LVS checks. Separately, my real fabrication and testing experience comes from MOSFET, diode, and photonic device work in the cleanroom. The common thread is that I understand how design constraints, process limits, and measurements connect.", "points": ["Separate mock tapeout from fabricated cleanroom work.", "Name tools: Cadence Virtuoso, KLayout, Lumerical/FDTD, probe station where relevant.", "Mention personal contribution: design, layout, verification, testing, or simulation.", "Keep first answer near 60 seconds."], "target": "Use STAR with a concrete project, metric, tradeoff, and communication outcome."}}, {"topic": "TI - Role Fit", "question": "How does your photonics and layout experience fit a silicon photonics PDK/layout role?", "followups": ["What is different between electrical Cadence layout and photonic KLayout layout?", "How would you validate a photonic layout before fabrication?", "What would you automate first?"], "target": "Connect waveguides/couplers, PCells, DRC, simulation, and manufacturability.", "script": {"spoken": "The project was a vertical photonic interconnect for chip-to-chip or 3D integration. The first design sent light from a horizontal waveguide toward a 45-degree mirror, but coupling was poor because the mode was not well matched and too much light was lost or reflected. I redesigned the transition with a multimode expansion region and optimized the waveguide dimensions, box size, mirror angle, and alignment. In simulation, the efficiency improved from about 20 percent to about 95 percent, roughly from 2 dB loss to 0.3 dB loss.", "points": ["Put numbers in first 30 seconds: 20% -> 95%, about 2 dB -> 0.3 dB.", "Explain why multimode expansion helps mode matching.", "Mention fabrication plan: FIB or etched 45-degree mirror, then optical test.", "Be honest about simulation versus fabricated/tested status."], "target": "Connect waveguides/couplers, PCells, DRC, simulation, and manufacturability."}}, {"topic": "TI - PDK And Verification", "question": "How would you create or validate a photonic PCell and its design rules?", "followups": ["What parameters should be locked by the PDK?", "What DRC/LVS issues happen in photonic-electrical integration?", "How would you test the generated layout?"], "target": "Use parameter constraints, layer/purpose mapping, min bend radius, spacing, port orientation, pins, netlist extraction, and regression tests.", "script": {"spoken": "The project was a vertical photonic interconnect for chip-to-chip or 3D integration. The first design sent light from a horizontal waveguide toward a 45-degree mirror, but coupling was poor because the mode was not well matched and too much light was lost or reflected. I redesigned the transition with a multimode expansion region and optimized the waveguide dimensions, box size, mirror angle, and alignment. In simulation, the efficiency improved from about 20 percent to about 95 percent, roughly from 2 dB loss to 0.3 dB loss.", "points": ["Put numbers in first 30 seconds: 20% -> 95%, about 2 dB -> 0.3 dB.", "Explain why multimode expansion helps mode matching.", "Mention fabrication plan: FIB or etched 45-degree mirror, then optical test.", "Be honest about simulation versus fabricated/tested status."], "target": "Use parameter constraints, layer/purpose mapping, min bend radius, spacing, port orientation, pins, netlist extraction, and regression tests."}}, {"topic": "GF - Foundry Role Fit", "question": "Tell me about yourself and how your experience fits a GlobalFoundries-style PDK, layout, or process role.", "followups": ["Which work was fabricated versus simulated?", "What process steps have you personally used?", "How does your layout experience connect to manufacturability?"], "target": "Separate fabricated device work, mock tapeout, and simulation; connect all three to process-aware design.", "script": {"spoken": "For a foundry or PDK role, I would frame my experience around manufacturability and design enablement. DRC rules come from process capability: lithography resolution, etch bias, overlay, deposition variation, reliability, and yield. A strong PDK flow turns those limits into a documented rule manual and an executable rule deck, then validates the deck using test layouts and regression cases before customers rely on it. My cleanroom and layout background helps me connect the physical process reason to the design rule.", "points": ["Say process limit -> rule manual -> encoded DRC deck -> regression test.", "Use foundry language: lithography, etch bias, overlay, process window, reliability, yield.", "Connect fabrication/test experience to PDK and customer design enablement.", "For customer debug: reproduce, inspect markers, compare docs, isolate layout/rule issue, communicate fix."], "target": "Separate fabricated device work, mock tapeout, and simulation; connect all three to process-aware design."}}, {"topic": "GF - PDK And Rule Deck Deep Dive", "question": "How are DRC rules created and validated before customers use them?", "followups": ["What physical process effect sets minimum width or spacing?", "How would you test a DRC deck?", "How would you document a rule so a designer understands it?"], "target": "Explain rule manual -> encoded deck -> test layouts -> regression -> customer documentation.", "script": {"spoken": "For DRC, the rules come from the foundry PDK or rule manual. In a scalable flow, I would encode them in a DRC deck, for example using KLayout Ruby or Python-style rule scripting, rather than checking only manually. Minimum width and spacing rules exist because lithography, etch bias, overlay, and process variation limit what can be printed reliably. LVS compares layout connectivity to the schematic and can report opens, shorts, missing or extra devices, pin mismatches, net mismatches, and parameter mismatches.", "points": ["Say PDK/manual -> DRC deck -> run/check markers.", "Physical reason: lithography, etch/deposition variation, overlay, yield.", "LVS errors: opens, shorts, missing/extra devices, pin/net/property mismatch.", "ERC bridge: floating nodes, unconnected pins, power-ground shorts, well/substrate ties."], "target": "Explain rule manual -> encoded deck -> test layouts -> regression -> customer documentation."}}, {"topic": "GF - Device And Process Variation", "question": "Explain how process variation can affect device performance and layout constraints.", "followups": ["Give an example from MOSFET, diode, or photonics fabrication.", "How would measurement reveal the issue?", "How would you separate process issue from measurement setup issue?"], "target": "Mention lithography, etch, oxidation, anneal/contact resistance, IV/CV/optical measurements, and control structures.", "script": {"spoken": "I would connect my background to Nvidia through hardware-aware automation and performance optimization. My work combines device physics, photonic interconnect simulation, layout verification, and scripting. For example, in my vertical coupler work I optimized a physical interconnect problem and improved simulated efficiency from about 20 percent to about 95 percent. For an engineering flow, I would automate parameter sweeps, log metrics, compare against known-good cases, and use regression checks so the result is not just fast, but trustworthy.", "points": ["Tie to Nvidia through performance, interconnect, automation, validation, and hardware tradeoffs.", "Use numbers: 20% -> 95%, loss, alignment tolerance, runtime, or parameter count.", "Mention Python/Lumerical/KLayout/Cadence automation where relevant.", "Emphasize validation: regression tests, known-good cases, metrics, logs."], "target": "Mention lithography, etch, oxidation, anneal/contact resistance, IV/CV/optical measurements, and control structures."}}, {"topic": "GF - Customer Debug Scenario", "question": "A customer layout fails DRC/LVS. How would you debug and communicate the fix?", "followups": ["What do you check first?", "How do you avoid blaming the customer or the PDK too early?", "What evidence would you send back?"], "target": "Use calm triage: reproduce, inspect markers, isolate rule/net mismatch, compare docs, propose fix, update regression if needed.", "script": {"spoken": "For DRC, the rules come from the foundry PDK or rule manual. In a scalable flow, I would encode them in a DRC deck, for example using KLayout Ruby or Python-style rule scripting, rather than checking only manually. Minimum width and spacing rules exist because lithography, etch bias, overlay, and process variation limit what can be printed reliably. LVS compares layout connectivity to the schematic and can report opens, shorts, missing or extra devices, pin mismatches, net mismatches, and parameter mismatches.", "points": ["Say PDK/manual -> DRC deck -> run/check markers.", "Physical reason: lithography, etch/deposition variation, overlay, yield.", "LVS errors: opens, shorts, missing/extra devices, pin/net/property mismatch.", "ERC bridge: floating nodes, unconnected pins, power-ground shorts, well/substrate ties."], "target": "Use calm triage: reproduce, inspect markers, isolate rule/net mismatch, compare docs, propose fix, update regression if needed."}}, {"topic": "AMAZON - Background And Project Boundary", "question": "Can you describe your background?", "followups": ["Did your SRAM or NAND designs actually go to manufacturing?", "Which work was class/mock tapeout versus fabricated device work?", "What did you personally build, measure, or debug?"], "target": "Cleanly separate mock tapeout from MOSFET/diode/photonics fabrication and test experience.", "script": {"spoken": "My background is in electrical engineering with hands-on work across device fabrication, layout verification, and photonic simulation. For VLSI, my SRAM and NAND work was a course/mock-tapeout flow where I built schematics, layout, DRC, and LVS checks. Separately, my real fabrication and testing experience comes from MOSFET, diode, and photonic device work in the cleanroom. The common thread is that I understand how design constraints, process limits, and measurements connect.", "points": ["Separate mock tapeout from fabricated cleanroom work.", "Name tools: Cadence Virtuoso, KLayout, Lumerical/FDTD, probe station where relevant.", "Mention personal contribution: design, layout, verification, testing, or simulation.", "Keep first answer near 60 seconds."], "target": "Cleanly separate mock tapeout from MOSFET/diode/photonics fabrication and test experience."}}, {"topic": "AMAZON - DRC, LVS, And Manufacturability", "question": "How did you get the DRC rules for your mock tapeout, and how would you encode them in KLayout?", "followups": ["Is there a KLayout DRC scripting language?", "Why do minimum width and spacing rules exist physically?", "What errors does LVS report? What about ERC?", "What sets a metal spacing value like 500 nm?"], "target": "Mention PDK/manual, DRC deck, KLayout Ruby/Python, lithography, etch bias, overlay, yield, shorts, opens, missing/extra devices, pin/net/property mismatches.", "script": {"spoken": "For DRC, the rules come from the foundry PDK or rule manual. In a scalable flow, I would encode them in a DRC deck, for example using KLayout Ruby or Python-style rule scripting, rather than checking only manually. Minimum width and spacing rules exist because lithography, etch bias, overlay, and process variation limit what can be printed reliably. LVS compares layout connectivity to the schematic and can report opens, shorts, missing or extra devices, pin mismatches, net mismatches, and parameter mismatches.", "points": ["Say PDK/manual -> DRC deck -> run/check markers.", "Physical reason: lithography, etch/deposition variation, overlay, yield.", "LVS errors: opens, shorts, missing/extra devices, pin/net/property mismatch.", "ERC bridge: floating nodes, unconnected pins, power-ground shorts, well/substrate ties."], "target": "Mention PDK/manual, DRC deck, KLayout Ruby/Python, lithography, etch bias, overlay, yield, shorts, opens, missing/extra devices, pin/net/property mismatches."}}, {"topic": "AMAZON - Photonic Interconnect Deep Dive", "question": "Walk me through your vertical photonic coupler and why the first approach failed.", "followups": ["Give me the efficiency numbers.", "What does the 45-degree mirror region look like?", "How would you fabricate and test it?", "Does mirror angle become an optimization knob?"], "target": "Start with the 20% to 95% efficiency story, then explain multimode expansion, mirror angle, alignment, FIB/etch plan, and test strategy.", "script": {"spoken": "The project was a vertical photonic interconnect for chip-to-chip or 3D integration. The first design sent light from a horizontal waveguide toward a 45-degree mirror, but coupling was poor because the mode was not well matched and too much light was lost or reflected. I redesigned the transition with a multimode expansion region and optimized the waveguide dimensions, box size, mirror angle, and alignment. In simulation, the efficiency improved from about 20 percent to about 95 percent, roughly from 2 dB loss to 0.3 dB loss.", "points": ["Put numbers in first 30 seconds: 20% -> 95%, about 2 dB -> 0.3 dB.", "Explain why multimode expansion helps mode matching.", "Mention fabrication plan: FIB or etched 45-degree mirror, then optical test.", "Be honest about simulation versus fabricated/tested status."], "target": "Start with the 20% to 95% efficiency story, then explain multimode expansion, mirror angle, alignment, FIB/etch plan, and test strategy."}}, {"topic": "AMAZON - Behavioral And Process Pressure", "question": "Tell me about a time you delivered an important project under a deadline.", "followups": ["How many hours per day and how many days?", "Was quality sacrificed?", "What caused the MOSFET IV inconsistency?", "How did thermal budget affect the metal contacts?"], "target": "STAR answer with 10-12 hours/day for 6-7 days, clear tradeoff, and honest handling of uncertain anneal details.", "script": {"spoken": "One example was during my first PhD semester when I had to finish both an SRAM layout/verification project and MOSFET electrical testing in the same week. The situation was time constrained, so I split the day: cleanroom and probe-station testing during the day, then SRAM layout, DRC, and LVS work at night. For about 6 to 7 days I worked roughly 10 to 12 hours per day. I completed both, but I also learned to ask for targeted help earlier when schedule risk appears, because quality and debug time matter.", "points": ["Use STAR: situation, task, action, result.", "Say numbers: 6-7 days, 10-12 hours/day.", "Own the tradeoff and what you learned.", "Avoid vague endings like 'finally completed'; state result and lesson."], "target": "STAR answer with 10-12 hours/day for 6-7 days, clear tradeoff, and honest handling of uncertain anneal details."}}], "acceptance": {"avoid": ["Do not start with vague chronology; answer the exact question first.", "Do not overclaim production/tapeout experience. Separate course/mock tapeout, simulation, and fabricated work clearly.", "Do not say 'I forgot' or 'I am confused' as the first response. Say 'Let me reason from first principles' and solve slowly.", "Do not give tool names without explaining what you personally did and how you verified it."], "emphasize": ["Apple: layout fundamentals, NAND/PN junction, simple coding, DRC/LVS validation.", "Nvidia: performance, automation, validation, interconnect/packaging tradeoffs, metrics.", "TI: silicon photonics PDK/layout, Cadence/KLayout distinction, PCells, device-aware verification.", "GlobalFoundries: foundry manufacturability, process limits, PDK/rule decks, customer debug.", "Amazon: numbers, ownership, DRC/LVS/ERC, fabrication/test depth, behavioral clarity."], "risks": ["Giving one generic answer for every company instead of adapting to the company style.", "Overclaiming tapeout/fabrication experience or mixing course/mock tapeout with real fabricated work.", "Weak fundamentals under whiteboard pressure: NAND, PN junction, DRC/LVS/ERC, process limits."], "final_fix": ["Prepare a 60-second background answer, a 90-second photonic coupler story, and one STAR story with numbers.", "Drill the weak fundamentals until you can answer without notes.", "For every answer, include: direct answer, physical reason, personal work, number/tool, validation."]}, "reactions": ["Ok.", "Alright.", "Hmm.", "I see.", "Good, let's go one level deeper.", "Not quite; think about the physical mechanism.", "I need one concrete number there.", "Let's separate what you personally did from the team result.", "That is a useful start; now connect it to the tool or measurement."]};
+    const statusEl = document.getElementById("status");
+    const topicEl = document.getElementById("topic");
+    const reactionEl = document.getElementById("reaction");
+    const questionEl = document.getElementById("question");
+    const targetEl = document.getElementById("target");
+    const scriptPanel = document.getElementById("scriptPanel");
+    const scriptText = document.getElementById("scriptText");
+    const scriptPoints = document.getElementById("scriptPoints");
+    const listEl = document.getElementById("questionList");
+    const notesEl = document.getElementById("notes");
+    const timerEl = document.getElementById("timer");
+    const playback = document.getElementById("playback");
+    const runtimeNotice = document.getElementById("runtimeNotice");
+    let topicIndex = 0;
+    let followIndex = -1;
+    let recorder;
+    let chunks = [];
+    let timer;
+    let startTime = 0;
+
+    function currentItem() { return sim.questions[topicIndex]; }
+    function setStatus(text) { statusEl.textContent = text; }
+    function setNotice(text) { runtimeNotice.textContent = text || ""; }
+    function renderBullets(id, items) {
+      const list = document.getElementById(id);
+      list.innerHTML = "";
+      items.forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = item;
+        list.appendChild(li);
+      });
+    }
+    function renderAcceptance() {
+      renderBullets("avoidList", sim.acceptance.avoid);
+      renderBullets("emphasizeList", sim.acceptance.emphasize);
+      renderBullets("riskList", sim.acceptance.risks);
+      renderBullets("fixList", sim.acceptance.final_fix);
+    }
+    function speak(text) {
+      try {
+        if (!("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {
+          setStatus("Speech unavailable");
+          setNotice("Speech is not available in this browser. The text interview still works.");
+          return false;
+        }
+        speechSynthesis.cancel();
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 0.92;
+        utterance.onstart = () => setStatus("Speaking");
+        utterance.onend = () => setStatus("Ready");
+        utterance.onerror = () => {
+          setStatus("Speech blocked");
+          setNotice("Speech was blocked by the browser. Click Speak again, or continue by reading the question.");
+        };
+        speechSynthesis.speak(utterance);
+        return true;
+      } catch (error) {
+        setStatus("Speech error");
+        setNotice(`Speech failed: ${error.message || error}`);
+        return false;
+      }
+    }
+    function currentQuestionText() {
+      const item = currentItem();
+      if (followIndex >= 0) return item.followups[followIndex];
+      return item.question;
+    }
+    function render() {
+      const item = currentItem();
+      topicEl.textContent = `${topicIndex + 1}/${sim.questions.length} - ${item.topic}`;
+      questionEl.textContent = currentQuestionText();
+      targetEl.textContent = `Strong answer target: ${item.target}`;
+      scriptText.textContent = item.script.spoken;
+      scriptPoints.innerHTML = "";
+      item.script.points.forEach(point => {
+        const li = document.createElement("li");
+        li.textContent = point;
+        scriptPoints.appendChild(li);
+      });
+      listEl.innerHTML = "";
+      sim.questions.forEach((entry, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = index === topicIndex ? "active" : "";
+        button.textContent = `${index + 1}. ${entry.topic}`;
+        button.addEventListener("click", () => {
+          topicIndex = index;
+          followIndex = -1;
+          reactionEl.textContent = "Alright.";
+          render();
+        });
+        listEl.appendChild(button);
+      });
+    }
+    function nextReaction() {
+      const note = notesEl.value.toLowerCase();
+      if (note.length < 40) return "Hmm, I need a more complete answer.";
+      if (!/\d|percent|nm|db|hour|day|cadence|klayout|lvs|drc|python|measurement/.test(note)) {
+        return "Ok, give me one concrete number, tool, or measurement.";
+      }
+      return sim.reactions[Math.floor(Math.random() * sim.reactions.length)];
+    }
+    function formatTime(ms) {
+      const total = Math.floor(ms / 1000);
+      return `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+    }
+    document.getElementById("startBtn").addEventListener("click", () => {
+      reactionEl.textContent = "Alright, let's begin.";
+      questionEl.textContent = currentQuestionText();
+      setNotice(sim.opening);
+      setStatus("Opening");
+      render();
+      speak(`${sim.opening} First question. ${currentQuestionText()}`);
+    });
+    document.getElementById("speakBtn").addEventListener("click", () => {
+      setStatus("Speaking");
+      speak(`${reactionEl.textContent} ${currentQuestionText()}`);
+    });
+    document.getElementById("toggleScriptBtn").addEventListener("click", event => {
+      scriptPanel.classList.toggle("hidden");
+      event.currentTarget.textContent = scriptPanel.classList.contains("hidden") ? "Show Script" : "Hide Script";
+    });
+    document.getElementById("answeredBtn").addEventListener("click", () => {
+      const item = currentItem();
+      reactionEl.textContent = nextReaction();
+      if (followIndex < item.followups.length - 1) {
+        followIndex += 1;
+      } else if (topicIndex < sim.questions.length - 1) {
+        topicIndex += 1;
+        followIndex = -1;
+      }
+      render();
+      setStatus("Follow-up");
+      speak(`${reactionEl.textContent} ${currentQuestionText()}`);
+    });
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      if (topicIndex < sim.questions.length - 1) topicIndex += 1;
+      followIndex = -1;
+      reactionEl.textContent = "Alright, let's move to the next area.";
+      render();
+      speak(`${reactionEl.textContent} ${currentQuestionText()}`);
+    });
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      if (topicIndex > 0) topicIndex -= 1;
+      followIndex = -1;
+      reactionEl.textContent = "Ok, let's go back.";
+      render();
+    });
+    document.getElementById("recordBtn").addEventListener("click", async event => {
+      try {
+      if (!window.isSecureContext && location.protocol !== "file:") {
+        setStatus("Mic blocked");
+        setNotice("Microphone recording requires a secure context such as HTTPS, localhost, or a browser that allows file pages.");
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
+        setStatus("Mic unavailable");
+        setNotice("This browser does not expose microphone recording APIs here. You can still practice with Speak and answer notes.");
+        return;
+      }
+      chunks = [];
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      recorder = new MediaRecorder(stream);
+      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = () => {
+        const blob = new Blob(chunks, { type: "audio/webm" });
+        playback.src = URL.createObjectURL(blob);
+        playback.classList.remove("hidden");
+        stream.getTracks().forEach(track => track.stop());
+        setStatus("Recorded");
+      };
+      recorder.start();
+      startTime = Date.now();
+      timer = setInterval(() => timerEl.textContent = formatTime(Date.now() - startTime), 250);
+      event.currentTarget.classList.add("recording");
+      document.getElementById("stopBtn").disabled = false;
+      setStatus("Recording");
+      setNotice("Recording... click Stop when finished.");
+      } catch (error) {
+        setStatus("Mic blocked");
+        setNotice(`Recording failed: ${error.message || error}. Check browser microphone permission, or continue using answer notes.`);
+      }
+    });
+    document.getElementById("stopBtn").addEventListener("click", () => {
+      if (recorder && recorder.state !== "inactive") recorder.stop();
+      clearInterval(timer);
+      document.getElementById("recordBtn").classList.remove("recording");
+      document.getElementById("stopBtn").disabled = true;
+    });
+    render();
+    renderAcceptance();
+    if (!("speechSynthesis" in window)) {
+      setNotice("Speech synthesis is unavailable in this browser. The interview still works in text mode.");
+    }
+  </script>
+</body>
+</html>
